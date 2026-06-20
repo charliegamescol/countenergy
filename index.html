@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gacha Stamina Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #0d0e13;
+  --bg1: #13141c;
+  --bg2: #1a1c27;
+  --bg3: #22253a;
+  --border: rgba(255,255,255,0.07);
+  --border-hi: rgba(255,255,255,0.14);
+  --text0: #f0f1f7;
+  --text1: #9a9cb8;
+  --text2: #5f6180;
+  --accent: #7b6ef6;
+  --accent-dim: rgba(123,110,246,0.15);
+  --green: #22c98e;
+  --green-dim: rgba(34,201,142,0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --red: #f2506a;
+  --red-dim: rgba(242,80,106,0.12);
+  --blue: #4fa8f7;
+  --blue-dim: rgba(79,168,247,0.12);
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--bg0); }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg0);
+  color: var(--text0);
+  min-height: 100vh;
+  padding: 0 0 80px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 24px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 36px; height: 36px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.brand-text h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.brand-text p { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+.header-actions { display: flex; gap: 8px; }
+.btn {
+  height: 34px; padding: 0 14px;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text1);
+  font-family: inherit; font-size: 12px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--bg3); color: var(--text0); border-color: var(--border-hi); }
+.btn-accent {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-accent:hover { background: rgba(123,110,246,0.25); }
+.btn-danger { border-color: rgba(242,80,106,0.4); color: var(--red); }
+.btn-danger:hover { background: var(--red-dim); }
+
+/* ── LAYOUT ── */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+
+/* ── SUMMARY ── */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.stat {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+}
+.stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.stat-val { font-size: 22px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.stat-val.c-green { color: var(--green); }
+.stat-val.c-accent { color: var(--accent); }
+.stat-val.c-amber { color: var(--amber); }
+.stat-next { font-size: 12px; font-weight: 500; color: var(--text0); }
+
+/* ── QUICK UPDATE ── */
+.quick {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.quick-title {
+  font-size: 11px; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.quick-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.quick-row select,
+.quick-row input[type=number] {
+  height: 38px;
+  background: var(--bg2);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text0);
+  font-family: inherit; font-size: 13px;
+  padding: 0 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.quick-row select { flex: 1; min-width: 160px; }
+.quick-row input[type=number] { flex: 1; min-width: 120px; }
+.quick-row select:focus,
+.quick-row input:focus { border-color: var(--accent); }
+.quick-row .btn { height: 38px; }
+.quick-err { font-size: 12px; color: var(--red); margin-top: 8px; }
+
+/* ── GRID ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 20px 16px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.card.is-full { border-color: rgba(34,201,142,0.35); }
+.card.is-full::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 50% 0%, rgba(34,201,142,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-hi);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--text1);
+  background: var(--bg3);
+}
+.card-icon img { width: 100%; height: 100%; object-fit: cover; }
+.card-meta { flex: 1; min-width: 0; }
+.card-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-resource { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.badge {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-pending { background: rgba(255,255,255,0.04); border-color: var(--border-hi); color: var(--text2); }
+.badge-regen { background: var(--green-dim); border-color: rgba(34,201,142,0.35); color: var(--green); }
+.badge-full { background: rgba(34,201,142,0.18); border-color: rgba(34,201,142,0.5); color: var(--green); }
+.badge-goal { background: var(--blue-dim); border-color: rgba(79,168,247,0.35); color: var(--blue); }
+
+/* ── STAMINA DISPLAY ── */
+.stam-row {
+  display: flex; align-items: baseline; gap: 4px;
+  margin-bottom: 6px;
+}
+.stam-cur { font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 600; }
+.stam-sep { font-size: 18px; color: var(--text2); }
+.stam-max { font-size: 14px; color: var(--text1); }
+.stam-pct { font-size: 12px; color: var(--text2); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+/* ── PROGRESS BAR ── */
+.prog-wrap {
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.prog-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.pb-low { background: var(--red); }
+.pb-mid { background: var(--amber); }
+.pb-high { background: var(--accent); }
+.pb-full { background: var(--green); }
+
+.next-pt {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text2); margin-bottom: 12px;
+}
+.next-pt-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text1); font-weight: 600; }
+.partial-wrap { flex: 1; height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.partial-bar { height: 100%; background: var(--border-hi); border-radius: 2px; transition: width 0.8s; }
+
+/* ── DETAIL GRID ── */
+.dg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.dg-label { color: var(--text2); }
+.dg-val { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text1); white-space: nowrap; }
+
+/* ── GOAL SECTION ── */
+.goal-row {
+  background: var(--blue-dim);
+  border: 1px solid rgba(79,168,247,0.2);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text1);
+  margin-bottom: 12px;
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.goal-row .gv { color: var(--blue); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin-bottom: 12px; }
+
+/* ── CARD ACTIONS ── */
+.card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-btn {
+  flex: 1; min-width: 60px; height: 30px;
+  background: var(--bg2);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text1);
+  font-family: inherit; font-size: 11px; font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.card-btn:hover { background: var(--bg3); color: var(--text0); }
+
+/* ── PENDING STATE ── */
+.pending-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 28px 0 20px;
+  gap: 8px;
+  color: var(--text2);
+}
+.pending-icon { font-size: 28px; opacity: 0.4; }
+.pending-txt { font-size: 12px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--bg1);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  width: 100%; max-width: 380px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 18px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.field input, .field select {
+  width: 100%; height: 38px;
+  background: var(--bg2);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text0);
+  font-family: inherit; font-size: 13px;
+  padding: 0 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field .hint { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.m-err { font-size: 12px; color: var(--red); margin-top: -6px; margin-bottom: 8px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.modal-footer .btn { height: 36px; font-size: 13px; }
+.modal-footer .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.modal-footer .btn-primary:hover { background: #6a5ee8; }
+
+/* ── DETAIL MODAL ── */
+.detail-group {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.detail-group .dg { margin-bottom: 0; }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 10px; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 12px; margin-top: 24px;
+}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg0); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .header-inner { gap: 10px; }
+  .header-actions .btn span { display: none; }
+  .main { padding: 16px 16px 0; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>Gacha Stamina Tracker</h1>
+        <p>Contador en tiempo real · energía y stamina</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-accent" onclick="refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.18"/></svg>
+        <span>Actualizar</span>
+      </button>
+      <button class="btn btn-danger" onclick="confirmReset()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Reiniciar todo</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="summary" id="summary"></div>
+
+  <div class="quick">
+    <div class="quick-title">Actualización rápida</div>
+    <div class="quick-row">
+      <select id="qu-game"></select>
+      <input type="number" id="qu-val" placeholder="Stamina actual" min="0">
+      <button class="btn btn-accent" onclick="quickUpdate()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Guardar
+      </button>
+    </div>
+    <div class="quick-err" id="qu-err"></div>
+  </div>
+
+  <div class="section-label">Juegos</div>
+  <div class="cards-grid" id="cards-grid"></div>
+</main>
+
+<div id="modal-root"></div>
+
+<script>
+const DEFAULTS = [
+  { id:'nte',      name:'NTE',                  resource:'Stamina',        max:360, regenSec:360,  icon:'', initials:'NT',  color:'#7b6ef6' },
+  { id:'wuwa',     name:'Wuthering Waves',       resource:'Waveplates',     max:240, regenSec:360,  icon:'', initials:'WW',  color:'#22c98e' },
+  { id:'mongil',   name:'Mongil: Stardive',      resource:'Energy',         max:100, regenSec:5,    icon:'', initials:'MG',  color:'#f5a623' },
+  { id:'endfield', name:'Arknights: Endfield',   resource:'Sanity',         max:360, regenSec:432,  icon:'', initials:'AE',  color:'#4fa8f7' },
+  { id:'zzz',      name:'Zenless Zone Zero',     resource:'Battery Charge', max:240, regenSec:360,  icon:'', initials:'ZZZ', color:'#f2506a' }
+];
+
+function loadGames() {
+  try {
+    const s = localStorage.getItem('gst_v2');
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return DEFAULTS.map(d => ({ ...d, savedStamina: null, savedAt: null, goal: null }));
+}
+
+function saveGames() { localStorage.setItem('gst_v2', JSON.stringify(games)); }
+
+let games = loadGames();
+
+function calcStamina(g) {
+  if (g.savedStamina === null || g.savedAt === null) return null;
+  const now = Date.now();
+  const elapsed = Math.max(0, (now - g.savedAt) / 1000);
+  const pts = Math.floor(elapsed / g.regenSec);
+  const partial = (elapsed % g.regenSec) / g.regenSec;
+  const cur = Math.min(g.max, g.savedStamina + pts);
+  const isFull = cur >= g.max;
+  const secsToNext = isFull ? 0 : g.regenSec - (elapsed % g.regenSec);
+  const ptsLeft = g.max - cur;
+  const elapsedPartial = elapsed % g.regenSec;
+  const secsLeft = isFull ? 0 : Math.max(0, ptsLeft * g.regenSec - elapsedPartial);
+  const fillAt = isFull ? null : new Date(Date.now() + secsLeft * 1000);
+  let goalTime = null, goalReached = false;
+  if (g.goal && g.goal <= g.max) {
+    if (cur >= g.goal) {
+      goalReached = true;
+    } else {
+      const gPtsLeft = g.goal - cur;
+      const gSecsLeft = Math.max(0, gPtsLeft * g.regenSec - elapsedPartial);
+      goalTime = new Date(Date.now() + gSecsLeft * 1000);
+    }
+  }
+  return { cur, isFull, partial, secsToNext, secsLeft, fillAt, goalTime, goalReached, elapsed, pts };
+}
+
+function fmt(s) {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sc = s % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m`;
+  if (m > 0) return `${m}m ${String(sc).padStart(2,'0')}s`;
+  return `${sc}s`;
+}
+
+function fmtTime(d) {
+  if (!d) return '—';
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function pbClass(pct) {
+  if (pct >= 100) return 'pb-full';
+  if (pct >= 80)  return 'pb-high';
+  if (pct >= 30)  return 'pb-mid';
+  return 'pb-low';
+}
+
+function iconHtml(g) {
+  if (g.icon) return `<img src="${g.icon}" alt="${g.name}">`;
+  return `<span style="color:${g.color}">${g.initials}</span>`;
+}
+
+function renderSummary() {
+  const configured = games.filter(g => g.savedStamina !== null).length;
+  const full = games.filter(g => { const c = calcStamina(g); return c && c.isFull; }).length;
+  const regen = games.filter(g => { const c = calcStamina(g); return c && !c.isFull; }).length;
+  let nextSecs = Infinity, nextName = '—';
+  games.forEach(g => {
+    const c = calcStamina(g);
+    if (c && !c.isFull && c.secsLeft < nextSecs) { nextSecs = c.secsLeft; nextName = g.name; }
+  });
+  document.getElementById('summary').innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Configurados</div>
+      <div class="stat-val c-accent">${configured}<span style="font-size:16px;color:var(--text2)">/${games.length}</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Llenos</div>
+      <div class="stat-val c-green">${full}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Regenerando</div>
+      <div class="stat-val c-amber">${regen}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Próximo en llenarse</div>
+      <div class="stat-next">${nextName === '—' ? '—' : nextName}<br><span style="font-size:11px;color:var(--text2)">${nextSecs < Infinity ? fmt(nextSecs) : ''}</span></div>
+    </div>
+  `;
+}
+
+function renderQuickSelect() {
+  const sel = document.getElementById('qu-game');
+  const prev = sel.value;
+  sel.innerHTML = games.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  if (prev) sel.value = prev;
+}
+
+function renderCards() {
+  document.getElementById('cards-grid').innerHTML = games.map(g => {
+    const c = calcStamina(g);
+    const ico = iconHtml(g);
+
+    if (!c) {
+      return `<div class="card" id="card-${g.id}">
+        <div class="card-head">
+          <div class="card-icon" style="border-color:${g.color}22">${ico}</div>
+          <div class="card-meta">
+            <div class="card-name">${g.name}</div>
+            <div class="card-resource">${g.resource}</div>
+          </div>
+          <span class="badge badge-pending">Pendiente</span>
+        </div>
+        <div class="pending-state">
+          <div class="pending-icon">⏳</div>
+          <div class="pending-txt">Sin stamina configurada</div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-actions">
+          <button class="card-btn" onclick="openUpdate('${g.id}')">+ Configurar</button>
+          <button class="card-btn" onclick="openEdit('${g.id}')">Editar reglas</button>
+        </div>
+      </div>`;
+    }
+
+    const pct = Math.min(100, Math.round(c.cur / g.max * 100));
+    const badgeClass = c.isFull ? 'badge-full' : (c.goalReached ? 'badge-goal' : 'badge-regen');
+    const badgeLabel = c.isFull ? 'Llena' : (c.goalReached ? 'Meta ✓' : 'Regenerando');
+    const cardClass = c.isFull ? 'card is-full' : 'card';
+
+    const goalHtml = g.goal && g.goal <= g.max ? `
+      <div class="goal-row">
+        ${c.goalReached
+          ? `<span>Meta <span class="gv">${g.goal}</span> alcanzada ✓</span>`
+          : `<span>Meta: <span class="gv">${g.goal}</span></span>
+             <span>Faltan: <span class="gv">${fmt((c.goalTime - Date.now()) / 1000)}</span></span>
+             <span>ETA: <span class="gv">${fmtTime(c.goalTime)}</span></span>`
+        }
+      </div>` : '';
+
+    return `<div class="${cardClass}" id="card-${g.id}">
+      <div class="card-head">
+        <div class="card-icon" style="border-color:${g.color}44">${ico}</div>
+        <div class="card-meta">
+          <div class="card-name">${g.name}</div>
+          <div class="card-resource">${g.resource}</div>
+        </div>
+        <span class="badge ${badgeClass}">${badgeLabel}</span>
+      </div>
+
+      <div class="stam-row">
+        <span class="stam-cur" style="color:${g.color}">${Math.round(c.cur)}</span>
+        <span class="stam-sep">/</span>
+        <span class="stam-max">${g.max}</span>
+        <span class="stam-pct">${pct}%</span>
+      </div>
+
+      <div class="prog-wrap">
+        <div class="prog-bar ${pbClass(pct)}" style="width:${pct}%"></div>
+      </div>
+
+      ${!c.isFull ? `<div class="next-pt">
+        <span>Próximo pt:</span>
+        <span class="next-pt-val">${fmt(c.secsToNext)}</span>
+        <div class="partial-wrap"><div class="partial-bar" style="width:${Math.round(c.partial * 100)}%"></div></div>
+      </div>` : ''}
+
+      <div class="dg">
+        <span class="dg-label">Hasta llenar</span><span class="dg-val">${c.isFull ? '—' : fmt(c.secsLeft)}</span>
+        <span class="dg-label">ETA llena</span><span class="dg-val">${c.isFull ? 'Ya llena' : fmtTime(c.fillAt)}</span>
+        <span class="dg-label">Generado</span><span class="dg-val">+${c.pts} pts</span>
+        <span class="dg-label">Actualizado</span><span class="dg-val">${fmtDate(g.savedAt)}</span>
+      </div>
+
+      ${goalHtml}
+
+      <div class="divider"></div>
+      <div class="card-actions">
+        <button class="card-btn" onclick="openUpdate('${g.id}')">Actualizar</button>
+        <button class="card-btn" onclick="openEdit('${g.id}')">Editar</button>
+        <button class="card-btn" onclick="openDetail('${g.id}')">Detalle</button>
+        <button class="card-btn" onclick="resetGame('${g.id}')">Reiniciar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  renderSummary();
+  renderQuickSelect();
+  renderCards();
+}
+
+/* ── ACTIONS ── */
+
+function quickUpdate() {
+  const id = document.getElementById('qu-game').value;
+  const raw = document.getElementById('qu-val').value;
+  const errEl = document.getElementById('qu-err');
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  const val = parseFloat(raw);
+  if (raw === '' || isNaN(val)) { errEl.textContent = 'Ingresa un valor numérico.'; return; }
+  if (val < 0) { errEl.textContent = 'La stamina no puede ser negativa.'; return; }
+  g.savedStamina = Math.min(val, g.max);
+  g.savedAt = Date.now();
+  errEl.textContent = '';
+  document.getElementById('qu-val').value = '';
+  saveGames(); render();
+}
+
+function openUpdate(id) {
+  const g = games.find(x => x.id === id);
+  const c = calcStamina(g);
+  showModal(`
+    <h3>Actualizar · ${g.name}</h3>
+    <div class="field">
+      <label>Stamina actual (0 – ${g.max})</label>
+      <input type="number" id="m-val" min="0" max="${g.max}" value="${c ? Math.round(c.cur) : ''}" placeholder="Ej. 120">
+      <div class="hint">El contador reiniciará desde este valor</div>
+    </div>
+    <div id="m-err" class="m-err"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="doUpdate('${id}')">Guardar</button>
+    </div>
+  `);
+}
+
+function doUpdate(id) {
+  const raw = document.getElementById('m-val').value;
+  const errEl = document.getElementById('m-err');
+  const val = parseFloat(raw);
+  const g = games.find(x => x.id === id);
+  if (raw === '' || isNaN(val)) { errEl.textContent = 'Ingresa un valor numérico.'; return; }
+  if (val < 0) { errEl.textContent = 'La stamina no puede ser negativa.'; return; }
+  g.savedStamina = Math.min(val, g.max);
+  g.savedAt = Date.now();
+  saveGames(); closeModal(); render();
+}
+
+function openEdit(id) {
+  const g = games.find(x => x.id === id);
+  showModal(`
+    <h3>Editar reglas · ${g.name}</h3>
+    <div class="field"><label>Nombre del recurso</label><input id="e-res" value="${g.resource}"></div>
+    <div class="field"><label>Stamina máxima</label><input type="number" id="e-max" value="${g.max}" min="1"></div>
+    <div class="field">
+      <label>Regeneración (segundos por punto)</label>
+      <input type="number" id="e-regen" value="${g.regenSec}" min="1">
+      <div class="hint">Ej. 360 = 1 punto cada 6 min · 432 = 1 cada 7m12s · 5 = 1 cada 5s</div>
+    </div>
+    <div class="field">
+      <label>Objetivo opcional</label>
+      <input type="number" id="e-goal" value="${g.goal || ''}" min="1" placeholder="Dejar vacío = sin objetivo">
+    </div>
+    <div class="field">
+      <label>URL o ruta del ícono</label>
+      <input id="e-icon" value="${g.icon || ''}" placeholder="icons/nte.png o https://...">
+      <div class="hint">Acepta ruta local o URL completa</div>
+    </div>
+    <div class="field"><label>Iniciales (placeholder)</label><input id="e-init" value="${g.initials || ''}" maxlength="3"></div>
+    <div class="field"><label>Color de acento</label><input id="e-color" value="${g.color || '#7b6ef6'}"></div>
+    <div id="e-err" class="m-err"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="doEdit('${id}')">Guardar</button>
+    </div>
+  `);
+}
+
+function doEdit(id) {
+  const g = games.find(x => x.id === id);
+  const res = document.getElementById('e-res').value.trim();
+  const max = parseFloat(document.getElementById('e-max').value);
+  const regen = parseFloat(document.getElementById('e-regen').value);
+  const goalRaw = document.getElementById('e-goal').value.trim();
+  const goal = goalRaw ? parseFloat(goalRaw) : null;
+  const icon = document.getElementById('e-icon').value.trim();
+  const init = document.getElementById('e-init').value.trim();
+  const color = document.getElementById('e-color').value.trim();
+  const errEl = document.getElementById('e-err');
+  if (!res) { errEl.textContent = 'El nombre del recurso no puede estar vacío.'; return; }
+  if (isNaN(max) || max < 1) { errEl.textContent = 'Stamina máxima inválida.'; return; }
+  if (isNaN(regen) || regen < 1) { errEl.textContent = 'Regeneración inválida (mínimo 1 segundo).'; return; }
+  if (goal !== null && (isNaN(goal) || goal < 1 || goal > max)) { errEl.textContent = `El objetivo debe estar entre 1 y ${max}.`; return; }
+  g.resource = res; g.max = max; g.regenSec = regen; g.goal = goal;
+  g.icon = icon; g.initials = init; g.color = color;
+  if (g.savedStamina !== null) g.savedStamina = Math.min(g.savedStamina, max);
+  saveGames(); closeModal(); render();
+}
+
+function openDetail(id) {
+  const g = games.find(x => x.id === id);
+  const c = calcStamina(g);
+  if (!c) {
+    showModal(`<h3>Detalle · ${g.name}</h3><p style="color:var(--text2);font-size:13px;padding:12px 0">Sin datos configurados. Actualiza la stamina primero.</p><div class="modal-footer"><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
+    return;
+  }
+  showModal(`
+    <h3>Detalle · ${g.name}</h3>
+    <div class="detail-group">
+      <div class="dg">
+        <span class="dg-label">Stamina registrada</span><span class="dg-val">${g.savedStamina}</span>
+        <span class="dg-label">Registrada a las</span><span class="dg-val">${fmtDate(g.savedAt)}</span>
+        <span class="dg-label">Tiempo transcurrido</span><span class="dg-val">${fmt(c.elapsed)}</span>
+        <span class="dg-label">Puntos generados</span><span class="dg-val">+${c.pts}</span>
+      </div>
+    </div>
+    <div class="detail-group">
+      <div class="dg">
+        <span class="dg-label">Stamina estimada</span><span class="dg-val">${Math.round(c.cur)} / ${g.max}</span>
+        <span class="dg-label">Próximo punto en</span><span class="dg-val">${c.isFull ? '—' : fmt(c.secsToNext)}</span>
+        <span class="dg-label">Hasta llenar</span><span class="dg-val">${c.isFull ? 'Llena' : fmt(c.secsLeft)}</span>
+        <span class="dg-label">ETA llena</span><span class="dg-val">${c.isFull ? 'Llena' : fmtTime(c.fillAt)}</span>
+      </div>
+    </div>
+    <div class="detail-group">
+      <div class="dg">
+        <span class="dg-label">Regla de regen.</span><span class="dg-val">1 pt cada ${fmt(g.regenSec)}</span>
+        <span class="dg-label">Stamina máxima</span><span class="dg-val">${g.max}</span>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cerrar</button></div>
+  `);
+}
+
+function resetGame(id) {
+  if (!confirm(`¿Reiniciar el contador de ${games.find(x => x.id === id).name}?`)) return;
+  const g = games.find(x => x.id === id);
+  g.savedStamina = null; g.savedAt = null;
+  saveGames(); render();
+}
+
+function confirmReset() {
+  if (!confirm('¿Reiniciar TODOS los juegos? Se borrarán todos los contadores.')) return;
+  games = DEFAULTS.map(d => ({ ...d, savedStamina: null, savedAt: null, goal: null }));
+  saveGames(); render();
+}
+
+function refreshAll() { render(); }
+
+function showModal(html) {
+  document.getElementById('modal-root').innerHTML =
+    `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+}
+
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
